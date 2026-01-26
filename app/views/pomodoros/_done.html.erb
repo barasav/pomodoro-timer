@@ -1,0 +1,27 @@
+<%= turbo_frame_tag "pomodoro_timer" do %>
+<div class="flex flex-col items-center justify-center space-y-8">
+  <div class="text-6xl mb-4">✅</div>
+
+  <h2 class="text-3xl font-bold text-white mb-4">
+    Done at <%= pomodoro.finished_at.strftime("%H:%M:%S") %>
+  </h2>
+
+  <p class="text-gray-400 text-lg mb-4">Take a break!</p>
+
+  <p class="text-gray-300 text-lg mb-4">
+    Do you want to add completed pomodoro?
+  </p>
+
+  <%= button_to "Add to Score",
+                complete_pomodoros_path,
+                method: :post,
+                data: { turbo_frame: "_top" },
+                class: "bg-green-600 hover:bg-green-700 text-white font-semibold py-4 px-8 rounded-full text-lg transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 mb-4" %>
+
+  <%= button_to "Start Another Pomodoro",
+                pomodoros_path,
+                method: :post,
+                data: { turbo_frame: "pomodoro_timer" },
+                class: "bg-red-600 hover:bg-red-700 text-white font-semibold py-4 px-8 rounded-full text-lg transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:scale-105" %>
+</div>
+<% end %>

@@ -1,0 +1,20 @@
+<%= form_with model: pomodoro,
+              url: pomodoros_path,
+              method: :post,
+              data: { turbo_frame: "pomodoro_timer" },
+              id: "pomodoro_form",
+              class: "w-full flex flex-col items-center space-y-4" do |f| %>
+  <div class="flex flex-col items-center">
+    <%= f.label :category_name,
+                "Category",
+                class: "text-white text-lg mb-2" %>
+
+    <%= f.select :category_name,
+                options_for_select(category_options, pomodoro.category&.name),
+                { prompt: "Select category" },
+                { class: "bg-gray-800 text-white border border-gray-600 rounded-lg px-4 py-2 min-w-[200px]" } %>
+  </div>
+
+  <%= f.submit "Start 25-min Pomodoro",
+              class: "bg-red-600 hover:bg-red-700 text-white font-semibold py-4 px-8 rounded-full text-lg transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:scale-105" %>
+<% end %>

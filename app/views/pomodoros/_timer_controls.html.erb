@@ -1,0 +1,19 @@
+<div class="flex gap-4">
+  <% if is_paused %>
+    <button data-action="click->timer#resume"
+            class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-full text-base transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:scale-105">
+      ▶️ Resume
+    </button>
+  <% else %>
+    <button data-action="click->timer#pause"
+            class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 px-6 rounded-full text-base transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:scale-105">
+      ⏸️ Pause
+    </button>
+  <% end %>
+
+  <%= button_to "🔄 Reset",
+                reset_pomodoros_path,
+                method: :post,
+                data: { turbo_frame: "pomodoro_timer" },
+                class: "bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-6 rounded-full text-base transition-colors duration-200 shadow-lg hover:shadow-xl transform hover:scale-105" %>
+</div>

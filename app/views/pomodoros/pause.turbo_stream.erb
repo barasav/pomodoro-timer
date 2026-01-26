@@ -1,0 +1,9 @@
+<%= turbo_stream.update "pomodoro_timer" do %>
+  <div data-controller="timer"
+       data-timer-seconds-value="<%= @remaining_seconds %>"
+       class="flex flex-col items-center justify-center space-y-8">
+    <%= render "timer_display", seconds: @remaining_seconds, running: false, message: "Focus session in progress..." %>
+
+    <%= render "timer_controls", is_paused: true %>
+  </div>
+<% end %>
