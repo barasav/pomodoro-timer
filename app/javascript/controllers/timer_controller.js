@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static values = { seconds: Number, running: Boolean, autoStart: Boolean }
-  static targets = ["display"]
+  static targets = ["display", "remainingSeconds"]
 
   POMODORO_DURATION = 1500 // 25 minutes
 
@@ -30,27 +30,18 @@ export default class extends Controller {
     this.isRunning = true
     this.tick()
     this.timer = setInterval(() => this.tick(), 1000)
-    this.updateButtonStates()
   }
 
-  resume() {
-    this.savePauseState(false)
-  }
-
-  pause() {
-    if (!this.isRunning) return
+  beforePauseSubmit(event) {
+    if (!this.isRunning) {
+      event.preventDefault()
+      return
+    }
 
     this.stopTimer()
-    this.updateButtonStates()
-    this.savePauseState(true, this.startTime)
-  }
-
-  reset() {
-    this.stopTimer()
-    this.startTime = this.POMODORO_DURATION
-    this.alertShown = false
-    this.updateDisplay()
-    this.updateButtonStates()
+    if (this.hasRemainingSecondsTarget) {
+      this.remainingSecondsTarget.value = this.startTime
+    }
   }
 
   tick() {
@@ -76,14 +67,6 @@ export default class extends Controller {
     }
   }
 
-  updateButtonStates() {
-    const pauseButton = this.element.querySelector('[data-action*="pause"]')
-    const resumeButton = this.element.querySelector('[data-action*="resume"]')
-
-    if (pauseButton) pauseButton.style.display = this.isRunning ? 'inline-block' : 'none'
-    if (resumeButton) resumeButton.style.display = this.isRunning ? 'none' : 'inline-block'
-  }
-
   stopTimer() {
     if (this.timer) {
       clearInterval(this.timer)
@@ -92,37 +75,4 @@ export default class extends Controller {
     this.isRunning = false
   }
 
-  savePauseState(isPaused, remainingSeconds = null) {
-    const formData = new FormData()
-    if (remainingSeconds !== null) {
-      formData.append('remaining_seconds', remainingSeconds)
-    }
-
-    fetch(`/pomodoros/${isPaused ? 'pause' : 'resume'}`, {
-      method: 'POST',
-      headers: {
-        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'),
-        'Accept': 'text/vnd.turbo-stream.html'
-      },
-      body: formData,
-      credentials: 'same-origin'
-    })
-    .then(response => response.ok ? response.text() : null)
-    .then(html => {
-      if (html && Turbo?.renderStreamMessage) {
-        Turbo.renderStreamMessage(html)
-        setTimeout(() => {
-          const newSecondsValue = this.element.getAttribute('data-timer-seconds-value')
-          if (newSecondsValue) {
-            this.startTime = parseInt(newSecondsValue)
-            this.updateDisplay()
-          }
-          if (!isPaused && !this.isRunning) {
-            this.start()
-          }
-        }, 150)
-      }
-    })
-    .catch(error => console.error('Error saving pause state:', error))
-  }
 }
